@@ -1,0 +1,730 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Frame Academy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400..800&display=swap">
+<style>
+/* Layout concept: a widescreen cinema. Letterboxed hero with a live viewfinder HUD, then dark "reels" of content; tungsten amber is the single warm light, teal is the shadow. */
+:root{
+  --bg:#07090c;--bg2:#0c1117;--bg3:#121a24;--ink:#ebe6da;--mute:#9aa2ab;--line:rgba(235,230,218,.14);
+  --tung:#eba64a;--tung-ink:#1a1106;--teal:#47b8b3;--rec:#e0483f;
+  --display:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body);padding-block:0;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:var(--grain,none)}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:500;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.7rem,8.4vw,6.4rem)}
+h2{font-size:clamp(2rem,4.6vw,3.5rem)}
+h3{font-size:1.35rem}
+p{margin:0}
+a{color:inherit}
+em{font-style:italic;color:var(--tung)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tung);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:500 .72rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tung);display:block;margin-bottom:1.1rem}
+.lede{color:var(--mute);max-width:60ch;font-size:1.06rem}
+section{padding-block:clamp(3.5rem,8vw,6.5rem);scroll-margin-top:64px}
+.head{display:grid;gap:1rem;margin-bottom:2.6rem}
+.btn{display:inline-flex;align-items:center;gap:.6rem;border:1px solid var(--tung);background:var(--tung);color:var(--tung-ink);font-weight:700;font-size:.9rem;letter-spacing:.02em;padding:.85rem 1.4rem;border-radius:2px;cursor:pointer;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px);background:#f4b865}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink);background:rgba(235,230,218,.05)}
+.btn.sm{padding:.55rem .9rem;font-size:.8rem}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(7,9,12,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem}
+.logo{display:flex;align-items:center;gap:.7rem;text-decoration:none;font:600 .82rem/1 var(--mono);letter-spacing:.26em}
+.logo svg{width:26px;height:26px;flex:none}
+.nav{display:flex;align-items:center;gap:1.8rem}
+.nav a{font-size:.85rem;color:var(--mute);text-decoration:none;transition:color .2s}
+.nav a:hover{color:var(--ink)}
+.menu{display:none;background:none;border:1px solid var(--line);width:42px;height:38px;border-radius:2px;cursor:pointer}
+.menu span{display:block;width:18px;height:2px;background:var(--ink);margin:4px auto}
+@media(max-width:900px){
+  .menu{display:block}
+  .nav{position:absolute;left:0;right:0;top:60px;flex-direction:column;align-items:stretch;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);display:none;padding:.4rem max(16px,env(safe-area-inset-left,0px)) 1rem}
+  .nav.open{display:flex}
+  .nav a{padding:.9rem 0;border-bottom:1px solid var(--line)}
+  .nav .btn{margin-top:.8rem;justify-content:center}
+}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:#05070a;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:clamp(22px,4.5vw,52px);background:#000;z-index:2}
+.hero::before{top:0}.hero::after{bottom:0}
+.hero .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.72) 100%);z-index:1}
+.hero-in{position:relative;z-index:3;padding-block:clamp(6rem,13vw,9.5rem) clamp(5rem,9vw,7rem)}
+.hero h1 em{display:block}
+.hero .lede{margin-top:1.6rem;color:#b9bfc6}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.2rem}
+.hud{position:absolute;z-index:4;font:500 .7rem/1.4 var(--mono);letter-spacing:.14em;color:#d8d3c7;text-transform:uppercase}
+.hud.tl{top:clamp(30px,5.6vw,64px);left:max(16px,env(safe-area-inset-left,0px))}
+.hud.tr{top:clamp(30px,5.6vw,64px);right:max(16px,env(safe-area-inset-right,0px));text-align:right}
+.hud.bl{bottom:clamp(30px,5.6vw,64px);left:max(16px,env(safe-area-inset-left,0px))}
+.hud.br{bottom:clamp(30px,5.6vw,64px);right:max(16px,env(safe-area-inset-right,0px));text-align:right}
+.rec{display:inline-flex;align-items:center;gap:.5rem}
+.rec i{width:9px;height:9px;border-radius:50%;background:var(--rec);animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.15}}
+.br-mark{position:absolute;width:22px;height:22px;border:2px solid rgba(235,230,218,.55);z-index:4}
+.br-mark.a{top:clamp(52px,7.6vw,92px);left:max(16px,env(safe-area-inset-left,0px));border-right:0;border-bottom:0}
+.br-mark.b{top:clamp(52px,7.6vw,92px);right:max(16px,env(safe-area-inset-right,0px));border-left:0;border-bottom:0}
+.br-mark.c{bottom:clamp(52px,7.6vw,92px);left:max(16px,env(safe-area-inset-left,0px));border-right:0;border-top:0}
+.br-mark.d{bottom:clamp(52px,7.6vw,92px);right:max(16px,env(safe-area-inset-right,0px));border-left:0;border-top:0}
+@media(max-width:640px){.hud.tr,.hud.br{display:none}.hero-in{padding-top:7rem}}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.pillar{padding:2rem;display:grid;gap:.8rem;align-content:start;border-right:1px solid var(--line)}
+.pillar:last-child{border-right:0}
+.pillar p{color:var(--mute);font-size:.95rem}
+.pillar svg{width:38px;height:38px;stroke:var(--tung);fill:none;stroke-width:1.5}
+@media(max-width:760px){.pillars{grid-template-columns:1fr}.pillar{border-right:0;border-bottom:1px solid var(--line)}.pillar:last-child{border-bottom:0}}
+
+/* courses */
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.6rem}
+.chip{border:1px solid var(--line);background:transparent;color:var(--mute);padding:.5rem .95rem;border-radius:99px;font-size:.82rem;cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--ink);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{background:var(--bg3);border:1px solid var(--line);border-radius:2px;padding:.65rem .8rem;min-width:0}
+.field:focus{outline:2px solid var(--tung);outline-offset:1px}
+select.field{padding-right:.4rem}
+.spacer{flex:1 1 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--bg);padding:1.5rem;display:flex;flex-direction:column;gap:.9rem;text-align:left;cursor:pointer;border:0;transition:background .25s;min-width:0}
+.card:hover{background:var(--bg3)}
+.tag{font:500 .68rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.card h3{font-size:1.45rem}
+.card p{color:var(--mute);font-size:.92rem;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font:400 .74rem/1.2 var(--mono);color:var(--mute);letter-spacing:.04em}
+.prog{height:3px;background:rgba(235,230,218,.12);position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--tung);width:0;transition:width .4s}
+.empty{padding:2.5rem 1rem;color:var(--mute);text-align:center;background:var(--bg)}
+.path{margin-top:2.4rem;border:1px solid var(--line);padding:1.5rem;display:grid;gap:1rem;background:var(--bg)}
+.path-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem 1rem}
+.path-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 48px;gap:1rem;align-items:center;font-size:.92rem}
+.path-row button{background:none;border:0;text-align:left;cursor:pointer;padding:.2rem 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.path-row span{font:400 .78rem var(--mono);color:var(--mute);text-align:right}
+@media(max-width:520px){.path-row{grid-template-columns:minmax(0,1fr) 44px}.path-row .prog{display:none}}
+
+/* dialog */
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 32px);border-radius:2px}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dlg{padding:clamp(1.3rem,4vw,2.2rem);display:grid;gap:1.1rem}
+.dlg-top{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.x{background:none;border:1px solid var(--line);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:1.1rem;flex:none}
+.lessons{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
+.lessons label{display:flex;gap:.9rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:.95rem}
+.lessons input{accent-color:var(--tung);width:18px;height:18px;flex:none}
+.lessons small{font:400 .7rem var(--mono);color:var(--mute);margin-left:auto;white-space:nowrap}
+.lessons input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(235,230,218,.3)}
+
+/* labs */
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.screen{position:relative;background:#000;border:1px solid var(--line);overflow:hidden}
+.screen canvas{display:block;width:100%;height:auto}
+.panel{border:1px solid var(--line);background:var(--bg);padding:1.3rem;display:grid;gap:1.15rem}
+.ctl{display:grid;gap:.45rem}
+.ctl label,.lbl{display:flex;justify-content:space-between;font:500 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ctl output{color:var(--tung)}
+input[type=range]{width:100%;accent-color:var(--tung);height:24px}
+.readout{display:grid;gap:.6rem;font-size:.9rem;color:var(--mute);border-top:1px solid var(--line);padding-top:1rem}
+.readout b{color:var(--ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:.5rem}
+.meter{position:relative;height:8px;background:linear-gradient(90deg,#2b3340,#5b6573 50%,#2b3340);border-radius:2px}
+.meter i{position:absolute;top:-4px;width:3px;height:16px;background:var(--tung);left:50%;transition:left .2s}
+.meter-l{display:flex;justify-content:space-between;font:400 .66rem var(--mono);color:var(--mute);margin-top:.4rem}
+.hist{width:100%;height:64px;display:block;background:#05070a;border:1px solid var(--line)}
+.screen .hudbox{position:absolute;left:.7rem;top:.6rem;font:500 .72rem var(--mono);letter-spacing:.12em;color:#e8e3d6;text-shadow:0 1px 3px #000}
+.vp{position:relative;margin-inline:auto;overflow:hidden;background:#000;aspect-ratio:var(--r,1.78);width:min(100%,calc(var(--h,54vh)*var(--r,1.78)));border:1px solid var(--line);isolation:isolate}
+.vp svg.sc{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.zoom{position:absolute;inset:0;transform-origin:66.7% 66%;transition:transform .25s ease-out}
+.guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.guides line,.guides rect{stroke:rgba(235,230,218,.85);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+.guides .g{stroke:var(--tung)}
+.filt{position:absolute;inset:0}
+.filt>*{position:absolute;inset:0;width:100%;height:100%}
+.cast{mix-blend-mode:multiply}
+.seg{display:flex;flex-wrap:wrap;gap:.45rem}
+.checks{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;font-size:.85rem;color:var(--mute)}
+.checks label{display:flex;gap:.45rem;align-items:center;cursor:pointer}
+.checks input{accent-color:var(--tung)}
+.labtabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
+.labtabs .chip{padding:.6rem 1.2rem}
+[role=tabpanel][hidden]{display:none}
+
+/* shots */
+.shotwin{position:relative;aspect-ratio:16/10;overflow:hidden;background:#05070a;border:1px solid var(--line);isolation:isolate}
+.shotwin svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.shotwin .frame{position:absolute;inset:7%;border:1px solid rgba(235,230,218,.6);pointer-events:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.shotwin .lab-tag{position:absolute;left:.8rem;bottom:.7rem;font:500 .72rem var(--mono);letter-spacing:.16em;color:#fff}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2.4rem}
+.moves div{background:var(--bg);padding:1.2rem;display:grid;gap:.4rem}
+.moves b{font:500 .75rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tung)}
+.moves span{font-size:.9rem;color:var(--mute)}
+
+/* quiz */
+.quiz{max-width:760px;border:1px solid var(--line);background:var(--bg);padding:clamp(1.3rem,4vw,2.4rem);display:grid;gap:1.3rem}
+.opts{display:grid;gap:.6rem}
+.opt{text-align:left;background:var(--bg3);border:1px solid var(--line);padding:.9rem 1rem;border-radius:2px;cursor:pointer;transition:border-color .2s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{border-color:var(--teal);background:rgba(71,184,179,.12)}
+.opt.no{border-color:var(--rec);background:rgba(224,72,63,.12)}
+.note{color:var(--mute);font-size:.92rem;min-height:3em}
+
+/* faculty */
+.fac{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem}
+.person{border:1px solid var(--line);background:var(--bg);padding:1.4rem;display:grid;gap:.8rem;align-content:start}
+.person svg{width:84px;height:84px}
+.person p{font-size:.9rem;color:var(--mute)}
+
+/* pricing */
+.billing{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;margin-bottom:2rem}
+.billing button{background:none;border:0;padding:.5rem 1.1rem;border-radius:99px;cursor:pointer;color:var(--mute);font-size:.85rem}
+.billing button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem}
+.plan{border:1px solid var(--line);background:var(--bg);padding:1.8rem;display:grid;gap:1.1rem;align-content:start}
+.plan.hot{border-color:var(--tung);background:linear-gradient(180deg,rgba(235,166,74,.08),transparent 60%),var(--bg)}
+.price{font:500 3rem/1 var(--display)}
+.price small{font:400 .8rem var(--mono);color:var(--mute);margin-left:.3rem}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:.55rem;font-size:.92rem;color:var(--mute)}
+.plan li{display:flex;gap:.6rem}
+.plan li::before{content:"";width:6px;height:6px;margin-top:.55rem;background:var(--tung);flex:none}
+.fine{font:400 .72rem var(--mono);color:var(--mute);min-height:1.2em}
+
+/* faq + enroll */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem)}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line);padding:1.1rem 0}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::after{content:"+";color:var(--tung);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{margin-top:.8rem;color:var(--mute);font-size:.95rem}
+form{display:grid;gap:1rem;border:1px solid var(--line);background:var(--bg);padding:clamp(1.3rem,4vw,2rem)}
+form label{display:grid;gap:.4rem;font:500 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+form .field{font:400 1rem var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+.err{color:#ff8b83;font:400 .78rem var(--body);letter-spacing:0;text-transform:none;min-height:1em}
+.ok-box{border:1px solid var(--teal);background:rgba(71,184,179,.1);padding:1.2rem;display:grid;gap:.4rem}
+footer{border-top:1px solid var(--line);padding-block:2.6rem 3.2rem;color:var(--mute);font-size:.85rem}
+.foot{display:flex;flex-wrap:wrap;gap:1.4rem 3rem;justify-content:space-between;align-items:flex-start}
+.foot nav{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--ink)}
+</style>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Frame Academy home">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#eba64a" stroke-width="1.6"><circle cx="16" cy="16" r="13"/><path d="M16 3l5 9M29 16l-9 5M16 29l-5-9M3 16l9-5M24.5 6.8l-9.6 2.8M25.2 24.5l-5.8-8M7.5 25.2l2.8-9.6M6.8 7.5l8 5.8"/></svg>
+      <span>FRAME ACADEMY</span>
+    </a>
+    <button class="menu" id="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav" id="nav">
+      <a href="#courses">Courses</a><a href="#labs">Labs</a><a href="#shots">Shot library</a><a href="#faculty">Faculty</a><a href="#pricing">Pricing</a>
+      <a class="btn sm" href="#enroll">Enroll</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="vig"></div>
+  <div class="hud tl"><span class="rec"><i></i>REC</span> &nbsp; <span id="tc">01:00:00:00</span></div>
+  <div class="hud tr">2.39:1 anamorphic<br>24 fps &middot; 4K</div>
+  <div class="hud bl">T1.8 &middot; 1/48 &middot; ISO 800 &middot; 5600K</div>
+  <div class="hud br">Peaking on &middot; Zebra 95</div>
+  <i class="br-mark a"></i><i class="br-mark b"></i><i class="br-mark c"></i><i class="br-mark d"></i>
+  <div class="wrap hero-in">
+    <span class="eyebrow">Cinematography &amp; videography school</span>
+    <h1>Learn the Art of <em>Visual Storytelling.</em></h1>
+    <p class="lede">Frame Academy teaches you to see like a cinematographer: how light shapes mood, how lenses change meaning, and how every cut carries emotion. Learn by shooting, then test the theory in our interactive labs.</p>
+    <div class="cta"><a class="btn" href="#courses">Explore courses</a><a class="btn ghost" href="#labs">Open the labs</a></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">The craft</span><h2>Three skills behind every frame.</h2></div>
+    <div class="pillars">
+      <div class="pillar"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="5"/><path d="M20 6v8M34 20h-8"/></svg><h3>See</h3><p>Exposure, lenses, light and color. Learn why a shot looks the way it does, and how to make it look the way you want.</p></div>
+      <div class="pillar"><svg viewBox="0 0 40 40"><rect x="5" y="11" width="22" height="18" rx="1"/><path d="M27 17l9-5v16l-9-5M12 34h10"/></svg><h3>Move</h3><p>Choose shot sizes, blocking and camera movement that serve the scene, from a locked tripod to a flowing gimbal.</p></div>
+      <div class="pillar"><svg viewBox="0 0 40 40"><path d="M5 12h30M5 20h30M5 28h30"/><path d="M14 8v8M26 16v8M18 24v8"/></svg><h3>Cut</h3><p>Shape rhythm in the edit, grade the footage and design the sound, so the film lands the way you felt it on set.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="courses" class="band">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Course catalog</span><h2>Pick a lens. Build your path.</h2><p class="lede">Open any course to see its lessons, tick them off as you go, and add it to your path. Progress is saved in this browser.</p></div>
+    <div class="tools" id="catChips" role="group" aria-label="Filter by category"></div>
+    <div class="tools">
+      <input class="field" id="q" type="search" placeholder="Search courses" aria-label="Search courses" style="flex:1 1 220px">
+      <select class="field" id="lv" aria-label="Filter by level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+      <span class="meta" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="path" id="path"></div>
+  </div>
+</section>
+
+<section id="labs">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Interactive labs</span><h2>Break the camera. See what happens.</h2><p class="lede">Every control below behaves like the real thing. Change one setting at a time and watch how the image, the histogram and the exposure meter respond.</p></div>
+    <div class="labtabs" role="tablist" aria-label="Labs">
+      <button class="chip" role="tab" id="t1" aria-controls="p1" aria-pressed="true">Exposure lab</button>
+      <button class="chip" role="tab" id="t2" aria-controls="p2" aria-pressed="false">Frame &amp; lens lab</button>
+      <button class="chip" role="tab" id="t3" aria-controls="p3" aria-pressed="false">Color &amp; grade lab</button>
+    </div>
+
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="lab">
+        <div>
+          <div class="screen"><canvas id="expCv" width="960" height="540" aria-label="Simulated night street scene that responds to camera settings"></canvas><div class="hudbox" id="expHud"></div></div>
+          <div style="margin-top:1rem"><div class="lbl"><span>Exposure meter</span><span id="expVal" style="color:var(--tung)"></span></div><div class="meter" style="margin-top:.8rem"><i id="expMark"></i></div><div class="meter-l"><span>-3</span><span>0</span><span>+3</span></div></div>
+        </div>
+        <div class="panel">
+          <div class="presets" id="expPre"></div>
+          <div class="ctl"><label for="ap">Aperture <output id="apO"></output></label><input type="range" id="ap" min="0" max="7" step="1" value="2"></div>
+          <div class="ctl"><label for="sh">Shutter <output id="shO"></output></label><input type="range" id="sh" min="0" max="7" step="1" value="2"></div>
+          <div class="ctl"><label for="is">ISO <output id="isO"></output></label><input type="range" id="is" min="0" max="7" step="1" value="4"></div>
+          <div><div class="lbl" style="margin-bottom:.5rem"><span>Histogram</span></div><canvas class="hist" id="hist" width="240" height="64"></canvas></div>
+          <div class="readout" id="expNotes"></div>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="lab">
+        <div>
+          <div class="vp" id="vp1"><div class="zoom" id="zoom1"></div><svg class="guides" id="guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        </div>
+        <div class="panel">
+          <div class="ctl"><label for="fl">Focal length <output id="flO"></output></label><input type="range" id="fl" min="14" max="200" step="1" value="24"></div>
+          <div class="readout" id="flNotes"></div>
+          <div><div class="lbl" style="margin-bottom:.6rem"><span>Aspect ratio</span></div><div class="seg" id="arSeg"></div></div>
+          <div><div class="lbl" style="margin-bottom:.6rem"><span>Composition guides</span></div>
+            <div class="checks">
+              <label><input type="checkbox" id="g3" checked> Thirds</label>
+              <label><input type="checkbox" id="gg"> Golden ratio</label>
+              <label><input type="checkbox" id="gc"> Center</label>
+              <label><input type="checkbox" id="gs"> Safe areas</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="lab">
+        <div>
+          <div class="vp" id="vp2" style="--r:1.78"><div class="filt" id="filt2"><div id="sc2" style="position:absolute;inset:0"></div><div class="cast" id="cast2"></div><div id="tone2"></div></div></div>
+        </div>
+        <div class="panel">
+          <div class="ctl"><label for="kv">Light color temperature <output id="kvO"></output></label><input type="range" id="kv" min="2000" max="10000" step="100" value="5600"></div>
+          <div class="readout" id="kvNote"></div>
+          <div><div class="lbl" style="margin-bottom:.6rem"><span>Grade</span></div><div class="seg" id="gradeSeg"></div></div>
+          <div class="ctl"><label for="ex">Exposure <output id="exO"></output></label><input type="range" id="ex" min="-1" max="1" step="0.05" value="0"></div>
+          <div class="ctl"><label for="co">Contrast <output id="coO"></output></label><input type="range" id="co" min="0.7" max="1.5" step="0.05" value="1"></div>
+          <div class="ctl"><label for="sa">Saturation <output id="saO"></output></label><input type="range" id="sa" min="0" max="2" step="0.05" value="1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shots" class="band">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Shot library</span><h2>Seven sizes. One language.</h2><p class="lede">Shot size tells the audience how close to stand. Choose a size and watch the frame move across the same subject.</p></div>
+    <div class="lab">
+      <div class="shotwin" id="shotwin"><div class="frame"></div><div class="lab-tag" id="shotTag"></div></div>
+      <div class="panel">
+        <div class="seg" id="shotSeg"></div>
+        <h3 id="shotName"></h3>
+        <p id="shotDesc" style="color:var(--mute)"></p>
+        <div class="readout"><span><b>Use it for</b></span><span id="shotUse"></span></div>
+      </div>
+    </div>
+    <div class="moves">
+      <div><b>Pan</b><span>The camera rotates left or right on a fixed point. Follows action or reveals space.</span></div>
+      <div><b>Tilt</b><span>The camera rotates up or down. Shows scale, power or vulnerability.</span></div>
+      <div><b>Push in</b><span>Slowly moving toward a subject. Builds tension or focuses attention.</span></div>
+      <div><b>Tracking</b><span>The camera travels alongside the subject. Keeps the audience in the moment.</span></div>
+      <div><b>Handheld</b><span>Human, unsteady movement. Adds urgency and realism.</span></div>
+      <div><b>Crane / drone</b><span>Vertical or sweeping travel. Establishes a place or ends a scene with scale.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Check yourself</span><h2>Six questions on the basics.</h2></div>
+    <div class="quiz" id="quiz" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="faculty" class="band">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Faculty</span><h2>Taught by working crews.</h2><p class="lede">Sample faculty profiles for this concept site.</p></div>
+    <div class="fac" id="fac"></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Membership</span><h2>Start free. Shoot more as you grow.</h2></div>
+    <div class="billing" role="group" aria-label="Billing period"><button id="bm" aria-pressed="true">Monthly</button><button id="by" aria-pressed="false">Yearly &middot; save 20%</button></div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<section id="enroll" class="band">
+  <div class="wrap two">
+    <div>
+      <span class="eyebrow">Questions</span>
+      <h2 style="margin-bottom:1.6rem">Before you roll.</h2>
+      <details><summary>Do I need a professional camera?</summary><p>No. Foundations and Mobile Filmmaking are built around a phone or any camera with manual controls. The labs teach the same exposure logic on every device.</p></details>
+      <details><summary>How much time should I plan for?</summary><p>Most courses run four to eight weeks at three to five hours a week. Lessons are short, so you can work in small sessions.</p></details>
+      <details><summary>Can I start with an advanced course?</summary><p>Yes. Each course lists its level. If you already shoot regularly, begin with Lens Language or Documentary Craft.</p></details>
+      <details><summary>Where is my progress saved?</summary><p>In this browser on this device. Clearing site data resets it.</p></details>
+      <details><summary>Is the enrollment form live?</summary><p>This is a concept site, so the form stores your request only in this browser and sends nothing.</p></details>
+    </div>
+    <div>
+      <span class="eyebrow">Reserve your seat</span>
+      <form id="form" novalidate>
+        <label for="nm">Full name<input class="field" id="nm" autocomplete="name"><span class="err" id="e1"></span></label>
+        <label for="em">Email<input class="field" id="em" type="email" autocomplete="email"><span class="err" id="e2"></span></label>
+        <label for="in">First interest<select class="field" id="in"></select></label>
+        <label for="xp">Experience<select class="field" id="xp"><option>Just starting</option><option>Shoot regularly</option><option>Work in production</option></select></label>
+        <button class="btn" type="submit">Reserve my seat</button>
+      </form>
+      <div class="ok-box" id="done" hidden></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><div class="logo" style="margin-bottom:.8rem"><span>FRAME ACADEMY</span></div><p style="font-family:var(--display);font-style:italic;font-size:1.1rem;color:var(--ink)">Learn the Art of Visual Storytelling.</p><p style="margin-top:.8rem;max-width:44ch">Frame Academy is a concept site. Courses, faculty and prices are sample content.</p></div>
+    <nav><a href="#courses">Courses</a><a href="#labs">Labs</a><a href="#shots">Shot library</a><a href="#faculty">Faculty</a><a href="#pricing">Pricing</a><a href="#enroll">Enroll</a></nav>
+  </div>
+</footer>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var mem={};
+function load(k,d){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return mem[k]!==undefined?mem[k]:d}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* film grain tile */
+(function(){try{var c=document.createElement('canvas');c.width=c.height=140;var x=c.getContext('2d'),d=x.createImageData(140,140);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.documentElement.style.setProperty('--grain','url('+c.toDataURL()+')')}catch(e){}})();
+
+/* nav */
+var menu=$('#menu'),nav=$('#nav');
+menu.addEventListener('click',function(){var o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
+$$('#nav a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')})});
+
+/* hero */
+(function(){
+  var cv=$('#heroCv'),ctx=cv.getContext('2d'),tc=$('#tc'),w=0,h=0,vis=true;
+  function size(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0)}
+  var bokeh=[];for(var i=0;i<16;i++)bokeh.push({x:Math.random(),y:Math.random(),r:18+Math.random()*60,s:.2+Math.random()*.8,c:i%3?[235,166,74]:[71,184,179],a:.06+Math.random()*.14});
+  function frame(t){
+    ctx.clearRect(0,0,w,h);
+    var g=ctx.createRadialGradient(w*.5,h*.55,0,w*.5,h*.55,Math.max(w,h)*.8);g.addColorStop(0,'#0f1b25');g.addColorStop(1,'#04060a');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    ctx.globalCompositeOperation='lighter';
+    bokeh.forEach(function(b){var x=((b.x+Math.sin(t*.00005*b.s+b.y*9)*.06)%1)*w,y=(b.y+Math.cos(t*.00004*b.s+b.x*7)*.05)*h;ctx.beginPath();ctx.arc(x,y,b.r,0,6.283);ctx.fillStyle='rgba('+b.c+','+b.a+')';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='rgba('+b.c+','+(b.a*1.5)+')';ctx.stroke()});
+    var lx=w*(.5+.3*Math.sin(t*.00018)),ly=h*.46;
+    var gl=ctx.createRadialGradient(lx,ly,0,lx,ly,h*.5);gl.addColorStop(0,'rgba(255,226,170,.55)');gl.addColorStop(.25,'rgba(235,166,74,.18)');gl.addColorStop(1,'rgba(235,166,74,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,w,h);
+    var st=ctx.createLinearGradient(lx-w*.6,0,lx+w*.6,0);st.addColorStop(0,'rgba(71,184,179,0)');st.addColorStop(.35,'rgba(71,184,179,.5)');st.addColorStop(.5,'rgba(255,255,255,.95)');st.addColorStop(.65,'rgba(71,184,179,.5)');st.addColorStop(1,'rgba(71,184,179,0)');
+    ctx.fillStyle=st;ctx.fillRect(lx-w*.6,ly-1.2,w*1.2,2.4);ctx.globalAlpha=.25;ctx.fillRect(lx-w*.6,ly-7,w*1.2,14);ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
+  }
+  function pad(n){return (n<10?'0':'')+n}
+  function loop(t){
+    if(vis){frame(t);var f=Math.floor(t/1000*24),fr=f%24,s=Math.floor(f/24)%60,m=Math.floor(f/1440)%60;tc.textContent='01:'+pad(m)+':'+pad(s)+':'+pad(fr)}
+    requestAnimationFrame(loop)}
+  size();window.addEventListener('resize',function(){size();if(reduce)frame(4000)});
+  if(reduce){frame(4000)}else{requestAnimationFrame(loop);
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv)}
+})();
+
+/* ===== courses ===== */
+var COURSES=[
+{id:'c1',t:'Cinematography Foundations',cat:'Cinematography',lv:'Beginner',wk:6,b:'Camera, exposure, lenses and framing. Shoot a one-minute scene by week six.',m:['The camera as a storytelling tool','Exposure: aperture, shutter, ISO','Lenses and focal length','Composition and framing','Camera movement basics','Shoot: a one-minute scene']},
+{id:'c2',t:'Lighting for the Screen',cat:'Cinematography',lv:'Intermediate',wk:8,b:'Shape mood with hard and soft light, practicals, gels and motivated sources.',m:['Three-point lighting and beyond','Hard light vs soft light','Motivated lighting','Color temperature and gels','Lighting interiors with practicals','Night exteriors']},
+{id:'c3',t:'Lens Language',cat:'Cinematography',lv:'Intermediate',wk:5,b:'How focal length, depth of field and flare change what a shot means.',m:['Spherical vs anamorphic','Wide, normal and long lenses','Depth of field and bokeh','Pulling focus','Flares, softness and lens character']},
+{id:'c4',t:'Camera Movement and Grip',cat:'Cinematography',lv:'Intermediate',wk:6,b:'Dollies, sliders, gimbals and handheld. Move with purpose, not just motion.',m:['Pans and tilts','Dolly and slider moves','Gimbal and Steadicam','Handheld technique','Crane and drone shots']},
+{id:'c5',t:'Videography for Creators',cat:'Videography',lv:'Beginner',wk:4,b:'Shoot clean interviews, b-roll and sound on a small kit and a small budget.',m:['Building a budget kit','Shooting for the edit','Interview setups','B-roll that works','Sound basics']},
+{id:'c6',t:'Documentary Craft',cat:'Videography',lv:'Advanced',wk:8,b:'Observational shooting, interviews as portraits and structure in real stories.',m:['Observational shooting','The interview as portrait','Working with archive','Ethics and consent','Structuring a documentary']},
+{id:'c7',t:'Mobile Filmmaking',cat:'Videography',lv:'Beginner',wk:4,b:'Pro settings, stabilization and audio for films made on a phone.',m:['Pro camera app settings','Stabilizing phone shots','Lighting for small sensors','Capturing clean audio','Editing on your phone']},
+{id:'c8',t:'Editing and Story Rhythm',cat:'Editing',lv:'Beginner',wk:5,b:'Cut on action, control pace and build scenes that breathe.',m:['Cutting on action','Pacing and rhythm','Montage','Sound bridges','Exporting for delivery']},
+{id:'c9',t:'Advanced Editing: Meaning',cat:'Editing',lv:'Advanced',wk:6,b:'Juxtaposition, parallel action and cutting dialogue for subtext.',m:['Juxtaposition and meaning','Parallel editing','Dialogue and subtext','Restructuring in the cut','Working with a director']},
+{id:'c10',t:'Color Grading Essentials',cat:'Color',lv:'Intermediate',wk:6,b:'Read scopes, balance footage and build a look you can repeat.',m:['Reading scopes','Primary correction','Secondary corrections','Building a look','LUTs and delivery']},
+{id:'c11',t:'Color Science and HDR',cat:'Color',lv:'Advanced',wk:5,b:'Log, color spaces and HDR from capture to display.',m:['Log and raw capture','Color spaces and transforms','Managing a color pipeline','Grading for HDR','Quality control']},
+{id:'c12',t:'Directing the Frame',cat:'Directing',lv:'Advanced',wk:8,b:'From script to shot list: blocking, coverage and working with actors.',m:['Script to shot list','Blocking a scene','Working with actors','Coverage strategy','Communicating on set']},
+{id:'c13',t:'Sound Design for Picture',cat:'Sound',lv:'Intermediate',wk:5,b:'Dialogue, ambience, effects and music that sit under the image.',m:['Dialogue clean-up','Ambience and room tone','Foley and effects','Music and silence','Mixing for delivery']}
+];
+var CATS=['All','Cinematography','Videography','Editing','Color','Directing','Sound'];
+var st={cat:'All',lv:'',q:''};
+var prog=load('fa-prog',{}),path=load('fa-path',[]);
+function done(c){var a=prog[c.id]||[];var n=0;for(var i=0;i<c.m.length;i++)if(a[i])n++;return n}
+function pct(c){return Math.round(done(c)/c.m.length*100)}
+var chipBox=$('#catChips');
+CATS.forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c==='All');b.addEventListener('click',function(){st.cat=c;$$('.chip',chipBox).forEach(function(x){x.setAttribute('aria-pressed',x===b)});renderGrid()});chipBox.appendChild(b)});
+$('#q').addEventListener('input',function(e){st.q=e.target.value.toLowerCase();renderGrid()});
+$('#lv').addEventListener('change',function(e){st.lv=e.target.value;renderGrid()});
+function renderGrid(){
+  var list=COURSES.filter(function(c){return (st.cat==='All'||c.cat===st.cat)&&(!st.lv||c.lv===st.lv)&&(!st.q||(c.t+' '+c.b+' '+c.cat).toLowerCase().indexOf(st.q)>-1)});
+  $('#count').textContent=list.length+' of '+COURSES.length+' courses';
+  $('#grid').innerHTML=list.length?list.map(function(c){return '<button class="card" data-id="'+c.id+'"><span class="tag">'+c.cat+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.b)+'</p><div class="meta"><span>'+c.lv+'</span><span>'+c.wk+' weeks</span><span>'+c.m.length+' lessons</span>'+(path.indexOf(c.id)>-1?'<span style="color:var(--tung)">In your path</span>':'')+'</div><div class="prog"><i style="width:'+pct(c)+'%"></i></div></button>'}).join(''):'<div class="empty">No courses match. Try another category or clear the search.</div>';
+}
+$('#grid').addEventListener('click',function(e){var b=e.target.closest('.card');if(b)openCourse(b.getAttribute('data-id'))});
+function renderPath(){
+  var cs=path.map(function(id){return COURSES.filter(function(c){return c.id===id})[0]}).filter(Boolean);
+  var el=$('#path');
+  if(!cs.length){el.innerHTML='<div class="path-head"><h3>My path</h3></div><p style="color:var(--mute)">Your path is empty. Open a course and choose Add to my path.</p>';return}
+  var tot=0,dn=0;cs.forEach(function(c){tot+=c.m.length;dn+=done(c)});
+  el.innerHTML='<div class="path-head"><h3>My path</h3><span class="meta">'+cs.length+' courses &middot; '+dn+' of '+tot+' lessons &middot; '+Math.round(dn/tot*100)+'% complete</span></div>'+cs.map(function(c){return '<div class="path-row"><button data-id="'+c.id+'">'+esc(c.t)+'</button><div class="prog"><i style="width:'+pct(c)+'%"></i></div><span>'+pct(c)+'%</span></div>'}).join('')+'<div><button class="btn ghost sm" id="resetPath">Clear my path</button></div>';
+  $$('.path-row button',el).forEach(function(b){b.addEventListener('click',function(){openCourse(b.getAttribute('data-id'))})});
+  $('#resetPath').addEventListener('click',function(){path=[];prog={};save('fa-path',path);save('fa-prog',prog);renderGrid();renderPath()});
+}
+var dlg=$('#dlg');
+function openCourse(id){
+  var c=COURSES.filter(function(x){return x.id===id})[0];if(!c)return;
+  function draw(){
+    var a=prog[c.id]||[],inp=path.indexOf(c.id)>-1;
+    $('#dlgBody').innerHTML='<div class="dlg-top"><div><span class="tag">'+c.cat+' &middot; '+c.lv+'</span><h3 style="font-size:1.9rem;margin-top:.6rem">'+esc(c.t)+'</h3></div><button class="x" id="dx" aria-label="Close">&times;</button></div><p style="color:var(--mute)">'+esc(c.b)+'</p><div class="meta"><span>'+c.wk+' weeks</span><span>'+c.m.length+' lessons</span><span>'+done(c)+' complete</span></div><ul class="lessons">'+c.m.map(function(m,i){return '<li><label><input type="checkbox" data-i="'+i+'"'+(a[i]?' checked':'')+'><span>'+esc(m)+'</span><small>Lesson '+(i+1)+'</small></label></li>'}).join('')+'</ul><div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="btn" id="dadd">'+(inp?'Remove from my path':'Add to my path')+'</button><button class="btn ghost" id="dc">Close</button></div>';
+    $('#dx').onclick=$('#dc').onclick=function(){dlg.close?dlg.close():dlg.removeAttribute('open')};
+    $('#dadd').onclick=function(){var k=path.indexOf(c.id);if(k>-1)path.splice(k,1);else path.push(c.id);save('fa-path',path);renderGrid();renderPath();draw()};
+    $$('.lessons input').forEach(function(cb){cb.onchange=function(){var arr=prog[c.id]||[];arr[+cb.getAttribute('data-i')]=cb.checked;prog[c.id]=arr;if(path.indexOf(c.id)<0)path.push(c.id);save('fa-prog',prog);save('fa-path',path);renderGrid();renderPath();var d=$('.meta',$('#dlgBody'));if(d)d.lastChild.textContent=done(c)+' complete';$('#dadd').textContent='Remove from my path'}});
+  }
+  draw();
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+}
+dlg.addEventListener('click',function(e){if(e.target===dlg&&dlg.close)dlg.close()});
+renderGrid();renderPath();
+
+/* ===== tabs ===== */
+var tabs=['t1','t2','t3'];
+tabs.forEach(function(id,i){$('#'+id).addEventListener('click',function(){tabs.forEach(function(t,j){$('#'+t).setAttribute('aria-pressed',i===j);$('#p'+(j+1)).hidden=i!==j});if(i===1)renderFrame();if(i===2)renderGrade()})});
+
+/* ===== exposure lab ===== */
+var AP=[1.4,2,2.8,4,5.6,8,11,16],SH=[12,24,48,100,250,500,1000,2000],IS=[100,200,400,800,1600,3200,6400,12800];
+var ec=$('#expCv'),ex=ec.getContext('2d'),W=960,H=540,hc=$('#hist'),hx=hc.getContext('2d');
+var tiny=document.createElement('canvas');tiny.width=96;tiny.height=54;var tx=tiny.getContext('2d');
+function rng(n){var s=n;return function(){s=(s*16807)%2147483647;return s/2147483647}}
+var R=rng(42),LIGHTS=[];var PAL=[[255,214,150],[255,180,90],[120,220,230],[255,255,255],[255,120,90]];
+for(var i=0;i<58;i++)LIGHTS.push({x:R()*W,y:50+R()*330,r:2+R()*4.5,c:PAL[Math.floor(R()*PAL.length)],a:.6+R()*.4});
+var BLD=[];for(var bx=-20;bx<W;bx+=70){BLD.push({x:bx,w:60+R()*30,h:130+R()*230})}
+var noise=document.createElement('canvas');noise.width=noise.height=256;(function(){var x=noise.getContext('2d'),d=x.createImageData(256,256);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)})();
+function figure(x){
+  x.beginPath();x.ellipse(330,210,22,27,0,0,6.283);x.fill();
+  x.fillRect(322,230,16,16);
+  x.beginPath();x.moveTo(290,250);x.quadraticCurveTo(330,236,372,250);x.lineTo(384,395);x.lineTo(276,395);x.closePath();x.fill();
+  x.beginPath();x.moveTo(290,252);x.lineTo(268,332);x.lineTo(282,338);x.lineTo(302,264);x.closePath();x.fill();
+  x.beginPath();x.moveTo(372,252);x.lineTo(394,332);x.lineTo(380,338);x.lineTo(360,264);x.closePath();x.fill();
+  x.beginPath();x.moveTo(290,395);x.lineTo(296,520);x.lineTo(322,520);x.lineTo(326,395);x.closePath();x.fill();
+  x.beginPath();x.moveTo(334,395);x.lineTo(338,520);x.lineTo(364,520);x.lineTo(370,395);x.closePath();x.fill();
+}
+var PRESETS=[['Cinematic night',2,2,4],['Run and gun',5,4,0],['Motion streak',3,0,3],['Max bokeh',0,3,2]];
+var pre=$('#expPre');PRESETS.forEach(function(p){var b=document.createElement('button');b.className='chip';b.textContent=p[0];b.onclick=function(){$('#ap').value=p[1];$('#sh').value=p[2];$('#is').value=p[3];drawExp()};pre.appendChild(b)});
+var qd=0;
+function drawExp(){if(qd)return;qd=requestAnimationFrame(function(){qd=0;renderExp()})}
+function renderExp(){
+  var N=AP[+$('#ap').value],den=SH[+$('#sh').value],iso=IS[+$('#is').value],t=1/den;
+  $('#apO').textContent='f/'+N;$('#shO').textContent='1/'+den+' s';$('#isO').textContent=iso;
+  var stops=Math.log2((t*iso)/(N*N))-Math.log2((1/48*1600)/(2.8*2.8));
+  var coc=34/N,L=t*2600;
+  ex.setTransform(1,0,0,1,0,0);ex.globalCompositeOperation='source-over';ex.globalAlpha=1;
+  var g=ex.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1420');g.addColorStop(.7,'#081019');g.addColorStop(1,'#05070a');ex.fillStyle=g;ex.fillRect(0,0,W,H);
+  ex.fillStyle='#0a111a';BLD.forEach(function(b){ex.fillRect(b.x,400-b.h,b.w,b.h+10)});
+  ex.globalCompositeOperation='lighter';
+  LIGHTS.forEach(function(l){var r=l.r+coc*.9,a=clamp(l.a*(l.r*l.r)/(r*r)*2.4,.05,1);ex.beginPath();ex.arc(l.x,l.y,r,0,6.283);ex.fillStyle='rgba('+l.c+','+(a*.75)+')';ex.fill();if(coc>6){ex.lineWidth=1.5;ex.strokeStyle='rgba('+l.c+','+(a*.9)+')';ex.stroke()}});
+  ex.globalCompositeOperation='source-over';
+  var gr=ex.createLinearGradient(0,400,0,H);gr.addColorStop(0,'#0b1118');gr.addColorStop(1,'#04060a');ex.fillStyle=gr;ex.fillRect(0,400,W,140);
+  ex.globalCompositeOperation='lighter';
+  var cx=640,cy=432,hh=8+coc*.35;
+  [0,58].forEach(function(o){var s=ex.createLinearGradient(cx+o,0,cx+o+L+16,0);s.addColorStop(0,'rgba(255,70,55,.95)');s.addColorStop(1,'rgba(255,70,55,0)');ex.fillStyle=s;ex.fillRect(cx+o-6,cy-hh/2,L+16,hh);
+    var rg=ex.createRadialGradient(cx+o,cy,0,cx+o,cy,24+coc*.5);rg.addColorStop(0,'rgba(255,90,70,.55)');rg.addColorStop(1,'rgba(255,90,70,0)');ex.fillStyle=rg;ex.fillRect(cx+o-60,cy-60,120,120)});
+  ex.globalCompositeOperation='source-over';
+  ex.fillStyle='#06080c';ex.fillRect(cx-14,cy-4,92,34);
+  ex.save();ex.translate(3,0);ex.fillStyle='rgba(235,166,74,.9)';figure(ex);ex.restore();
+  ex.fillStyle='#07090d';figure(ex);
+  ex.save();if('filter' in ex)ex.filter='blur('+(coc*.7).toFixed(1)+'px)';
+  [[40,520,170,70,-.5,'#0e302c'],[130,545,150,50,-.2,'#0a2421'],[900,525,190,70,.5,'#0e302c'],[820,550,150,50,.2,'#0a2421'],[60,470,90,36,-.9,'#14403b']].forEach(function(e){ex.fillStyle=e[5];ex.beginPath();ex.ellipse(e[0],e[1],e[2],e[3],e[4],0,6.283);ex.fill()});
+  ex.restore();
+  if(stops<0){ex.fillStyle='rgba(0,0,0,'+(1-Math.pow(2,stops))+')';ex.fillRect(0,0,W,H)}
+  else if(stops>0){ex.globalCompositeOperation='lighter';ex.fillStyle='rgba(255,255,255,'+Math.min(.92,(Math.pow(2,stops)-1)*.14)+')';ex.fillRect(0,0,W,H);ex.globalCompositeOperation='source-over'}
+  var ga=clamp(Math.log2(iso/100)*.04+(stops<-1?.04:0),0,.34);
+  ex.globalAlpha=ga;ex.globalCompositeOperation='overlay';ex.drawImage(noise,Math.random()*100,Math.random()*100,256,256,0,0,W,H);ex.globalAlpha=1;ex.globalCompositeOperation='source-over';
+  var pat=ex.createPattern(noise,'repeat');if(ga>0){ex.globalAlpha=ga*.7;ex.fillStyle=pat;ex.fillRect(0,0,W,H);ex.globalAlpha=1}
+  /* histogram */
+  tx.drawImage(ec,0,0,96,54);var d=tx.getImageData(0,0,96,54).data,bins=new Array(32).fill(0);
+  for(var i=0;i<d.length;i+=4){var y=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];bins[Math.min(31,Math.floor(y/8))]++}
+  var mx=Math.max.apply(null,bins.slice(0));var mx2=Math.max.apply(null,bins.map(function(v,i){return i===0?v*.35:v}));hx.clearRect(0,0,240,64);
+  bins.forEach(function(v,i){var hgt=Math.sqrt(v/mx2)*58;hgt=Math.min(58,hgt);hx.fillStyle=i>29?'#e0483f':(i>20?'#ebe6da':'#8d98a6');hx.fillRect(i*7.5+.5,64-hgt,6.5,hgt)});
+  /* readouts */
+  $('#expHud').textContent='f/'+N+'  1/'+den+'  ISO '+iso;
+  $('#expMark').style.left=(clamp(stops,-3,3)+3)/6*100+'%';
+  $('#expVal').textContent=(stops>=0?'+':'')+stops.toFixed(1)+' EV';
+  var dof=N<2?'Razor thin':N<4?'Shallow':N<8?'Moderate':'Deep';
+  var ang=Math.round(360*t*24);
+  var mo=L>150?'Heavy streaking':L>40?'Visible streaks':L>10?'Slight blur':'Frozen';
+  var gn=iso<=400?'Clean':iso<=1600?'Fine grain':iso<=3200?'Visible noise':'Heavy noise';
+  var ex2=stops<-1.5?'Underexposed. Detail is lost in the shadows.':stops>1.5?'Overexposed. Highlights are clipping.':Math.abs(stops)<.5?'Well exposed.':stops<0?'A little dark. Good for mood.':'A little bright.';
+  $('#expNotes').innerHTML='<span><b>Exposure:</b> '+ex2+'</span><span><b>Depth of field:</b> '+dof+'</span><span><b>Motion:</b> '+mo+' &middot; shutter angle '+ang+'&deg; at 24 fps</span><span><b>Noise:</b> '+gn+'</span>';
+}
+['ap','sh','is'].forEach(function(id){$('#'+id).addEventListener('input',drawExp)});
+renderExp();
+
+/* ===== shared scene ===== */
+function scene(p){
+  return '<svg class="sc" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+
+  '<linearGradient id="'+p+'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2747"/><stop offset=".4" stop-color="#7a5a78"/><stop offset=".63" stop-color="#f2a65c"/></linearGradient>'+
+  '<radialGradient id="'+p+'sun"><stop offset="0" stop-color="#fff1c8"/><stop offset=".25" stop-color="#ffd08a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="'+p+'sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e49a62"/><stop offset=".35" stop-color="#4b4f6c"/><stop offset="1" stop-color="#121a2c"/></linearGradient></defs>'+
+  '<rect x="-2000" y="-1200" width="5600" height="1760" fill="url(#'+p+'sky)"/>'+
+  '<ellipse cx="900" cy="250" rx="360" ry="26" fill="#ffd3a0" opacity=".28"/><ellipse cx="320" cy="330" rx="260" ry="20" fill="#ffd3a0" opacity=".22"/><ellipse cx="1300" cy="190" rx="240" ry="16" fill="#ffffff" opacity=".12"/>'+
+  '<circle cx="533" cy="548" r="260" fill="url(#'+p+'sun)"/><circle cx="533" cy="548" r="46" fill="#fff4d6"/>'+
+  '<path d="M-2000 560 L-600 560 L-300 520 L-120 548 L120 500 L380 548 L420 560 Z" fill="#3b3a58" opacity=".75"/>'+
+  '<rect x="-2000" y="560" width="5600" height="1400" fill="url(#'+p+'sea)"/>'+
+  '<g fill="#ffd9a0"><rect x="493" y="566" width="80" height="6" opacity=".8"/><rect x="478" y="582" width="110" height="5" opacity=".6"/><rect x="458" y="600" width="150" height="5" opacity=".45"/><rect x="430" y="622" width="206" height="5" opacity=".3"/><rect x="400" y="650" width="266" height="5" opacity=".2"/></g>'+
+  '<path d="M700 900 L760 770 L900 724 L1010 708 L1130 704 L1250 724 L1400 800 L1700 850 L1700 1400 L700 1400 Z" fill="#0a0e17"/>'+
+  '<g fill="#080b12"><circle cx="1067" cy="548" r="14"/><path d="M1044 566 L1090 566 L1098 642 L1036 642 Z"/><rect x="1046" y="640" width="14" height="66"/><rect x="1074" y="640" width="14" height="66"/><path d="M1044 568 L1032 626 L1042 630 L1052 580 Z"/><path d="M1090 568 L1102 626 L1092 630 L1082 580 Z"/></g></svg>';
+}
+
+/* ===== frame & lens ===== */
+var ARS=[['16:9',1.778],['1.85:1',1.85],['2.39:1',2.39],['4:3',1.333],['4:5',.8],['1:1',1]],ar=ARS[0];
+$('#zoom1').innerHTML=scene('a');
+var arSeg=$('#arSeg');ARS.forEach(function(a,i){var b=document.createElement('button');b.className='chip';b.textContent=a[0];b.setAttribute('aria-pressed',i===0);b.onclick=function(){ar=a;$$('.chip',arSeg).forEach(function(x){x.setAttribute('aria-pressed',x===b)});renderFrame()};arSeg.appendChild(b)});
+function renderFrame(){
+  var f=+$('#fl').value,vp=$('#vp1');vp.style.setProperty('--r',ar[1]);
+  $('#zoom1').style.transform='scale('+(f/14)+')';
+  $('#flO').textContent=f+' mm';
+  var fov=2*Math.atan(18/f)*180/Math.PI,kind=f<20?'Ultra wide':f<35?'Wide':f<60?'Normal':f<105?'Short telephoto':'Telephoto';
+  var feel=f<35?'Exaggerates depth and makes spaces feel large. Close subjects look stretched.':f<60?'Close to how the eye sees. A neutral choice for dialogue and coverage.':'Compresses distance and isolates the subject. Backgrounds feel closer.';
+  $('#flNotes').innerHTML='<span><b>'+kind+'</b> &middot; '+fov.toFixed(0)+'&deg; horizontal field of view (36 mm sensor width)</span><span>'+feel+'</span>';
+  var s='',thirds=$('#g3').checked,gold=$('#gg').checked,ctr=$('#gc').checked,saf=$('#gs').checked;
+  if(thirds)s+='<line x1="33.33" y1="0" x2="33.33" y2="100"/><line x1="66.67" y1="0" x2="66.67" y2="100"/><line x1="0" y1="33.33" x2="100" y2="33.33"/><line x1="0" y1="66.67" x2="100" y2="66.67"/>';
+  if(gold)s+='<line class="g" x1="38.2" y1="0" x2="38.2" y2="100"/><line class="g" x1="61.8" y1="0" x2="61.8" y2="100"/><line class="g" x1="0" y1="38.2" x2="100" y2="38.2"/><line class="g" x1="0" y1="61.8" x2="100" y2="61.8"/>';
+  if(ctr)s+='<line x1="50" y1="46" x2="50" y2="54"/><line x1="46" y1="50" x2="54" y2="50"/>';
+  if(saf)s+='<rect x="3.5" y="3.5" width="93" height="93"/><rect class="g" x="5" y="5" width="90" height="90"/>';
+  $('#guides').innerHTML=s;
+}
+['fl','g3','gg','gc','gs'].forEach(function(id){$('#'+id).addEventListener('input',renderFrame)});
+renderFrame();
+
+/* ===== color lab ===== */
+$('#sc2').innerHTML=scene('b');
+function kelvin(k){var t=k/100,r,g,b;if(t<=66){r=255;g=99.4708025861*Math.log(t)-161.1195681661}else{r=329.698727446*Math.pow(t-60,-.1332047592);g=288.1221695283*Math.pow(t-60,-.0755148492)}
+  if(t>=66)b=255;else if(t<=19)b=0;else b=138.5177312231*Math.log(t-10)-305.0447927307;return [r,g,b].map(function(v){return clamp(Math.round(v),1,255)})}
+var REF=kelvin(5600);
+var GRADES=[
+{n:'Neutral',f:'',tone:'none',bl:'normal'},
+{n:'Teal & orange',f:'contrast(1.12) saturate(1.2)',tone:'linear-gradient(180deg,rgba(40,150,160,.6),rgba(255,140,40,.5))',bl:'soft-light'},
+{n:'Bleach bypass',f:'saturate(.45) contrast(1.4) brightness(.95)',tone:'none',bl:'normal'},
+{n:'Noir',f:'grayscale(1) contrast(1.35) brightness(.95)',tone:'none',bl:'normal'},
+{n:'Golden hour',f:'sepia(.3) saturate(1.35) brightness(1.05)',tone:'linear-gradient(180deg,rgba(255,170,60,.3),rgba(255,120,40,.35))',bl:'soft-light'},
+{n:'Cold thriller',f:'saturate(.8) contrast(1.1) hue-rotate(-8deg)',tone:'linear-gradient(180deg,rgba(60,110,200,.6),rgba(20,60,120,.45))',bl:'soft-light'}],gi=0;
+var gs=$('#gradeSeg');GRADES.forEach(function(g,i){var b=document.createElement('button');b.className='chip';b.textContent=g.n;b.setAttribute('aria-pressed',i===0);b.onclick=function(){gi=i;$$('.chip',gs).forEach(function(x){x.setAttribute('aria-pressed',x===b)});renderGrade()};gs.appendChild(b)});
+function renderGrade(){
+  var k=+$('#kv').value,c=kelvin(k),cast=c.map(function(v,i){return v/REF[i]}),m=Math.max.apply(null,cast);cast=cast.map(function(v){return Math.round(255*v/m)});
+  $('#cast2').style.background='rgb('+cast+')';
+  var e=+$('#ex').value,co=+$('#co').value,sa=+$('#sa').value,g=GRADES[gi];
+  $('#filt2').style.filter='brightness('+Math.pow(2,e).toFixed(2)+') contrast('+co+') saturate('+sa+') '+g.f;
+  var t=$('#tone2');t.style.background=g.tone;t.style.mixBlendMode=g.bl;
+  $('#kvO').textContent=k+' K';$('#exO').textContent=(e>=0?'+':'')+e.toFixed(2);$('#coO').textContent=co.toFixed(2);$('#saO').textContent=sa.toFixed(2);
+  var lab=k<2800?'Candle and firelight':k<3600?'Tungsten bulbs':k<4800?'Early morning, fluorescent':k<6000?'Midday daylight':k<7500?'Overcast sky':'Open shade, blue hour';
+  $('#kvNote').innerHTML='<span><b>'+lab+'</b></span><span>Warm light feels intimate and nostalgic. Cool light feels distant, clinical or tense. Shift it, then grade against it.</span>';
+}
+['kv','ex','co','sa'].forEach(function(id){$('#'+id).addEventListener('input',renderGrade)});
+renderGrade();
+
+/* ===== shots ===== */
+var SHOTS=[
+['EWS','Extreme wide',.22,'50% 62%','The subject is tiny inside a vast environment.','Establishing a world; showing isolation or scale.'],
+['WS','Wide shot',.5,'50% 60%','The whole body with plenty of surrounding space.','Showing where a character is and how they move through it.'],
+['FS','Full shot',.95,'50% 52%','Head to toe, filling the frame vertically.','Action, costume and body language.'],
+['CBS','Cowboy shot',1.4,'50% 48%','Framed from mid-thigh up.','Conversations and confrontations with room for hands.'],
+['MS','Medium shot',1.8,'50% 38%','Framed from the waist up.','Everyday dialogue; the workhorse of coverage.'],
+['CU','Close-up',3.6,'50% 20%','The face and shoulders.','Emotion and reaction.'],
+['ECU','Extreme close-up',8,'50% 17%','Eyes, mouth or a single detail.','Intensity, a key detail or a moment of truth.']],si=4;
+var sw=$('#shotwin');
+sw.insertAdjacentHTML('afterbegin','<svg id="shotSvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="ssk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2747"/><stop offset="1" stop-color="#e8a05c"/></linearGradient></defs><rect x="-3000" y="-3000" width="6800" height="3470" fill="url(#ssk)"/><path d="M-3000 470 L-400 470 L-100 380 L120 440 L300 350 L520 440 L760 390 L1100 470 Z" fill="#2c3050"/><rect x="-3000" y="470" width="6800" height="3000" fill="#10151f"/><rect x="560" y="330" width="110" height="140" fill="#1c2230"/><rect x="580" y="350" width="18" height="24" fill="#f2c477"/><rect x="620" y="350" width="18" height="24" fill="#f2c477"/><g transform="translate(-50 0)" fill="#0b0e14"><ellipse cx="400" cy="92" rx="30" ry="36"/><rect x="388" y="122" width="24" height="24"/><path d="M335 150 Q400 130 465 150 L482 300 L318 300 Z"/><path d="M337 152 L305 262 L325 270 L352 170 Z"/><path d="M463 152 L495 262 L475 270 L448 170 Z"/><path d="M330 296 L338 468 L392 468 L396 296 Z"/><path d="M404 296 L408 468 L462 468 L470 296 Z"/></g><g fill="#fff" opacity=".9"><circle cx="383" cy="86" r="2.6"/><circle cx="417" cy="86" r="2.6"/></g></svg>');
+var ss=$('#shotSeg');SHOTS.forEach(function(s,i){var b=document.createElement('button');b.className='chip';b.textContent=s[0];b.title=s[1];b.setAttribute('aria-pressed',i===si);b.onclick=function(){si=i;$$('.chip',ss).forEach(function(x){x.setAttribute('aria-pressed',x===b)});renderShot()};ss.appendChild(b)});
+function renderShot(){var s=SHOTS[si],v=$('#shotSvg');v.style.transformOrigin=s[3];v.style.transform='scale('+s[2]+')';$('#shotName').textContent=s[1];$('#shotDesc').textContent=s[4];$('#shotUse').textContent=s[5];$('#shotTag').textContent=s[0]+' / '+s[1].toUpperCase()}
+renderShot();
+
+/* ===== quiz ===== */
+var QZ=[
+['Which aperture gives the shallowest depth of field?',['f/16','f/8','f/4','f/1.4'],3,'A wide aperture such as f/1.4 lets in more light and blurs the background the most.'],
+['Which shutter speed follows the 180-degree rule at 24 fps?',['1/24','1/48','1/100','1/250'],1,'A 180-degree shutter exposes for half of each frame interval, so 1/48 s at 24 fps.'],
+['Roughly what color temperature is midday daylight?',['2700 K','3200 K','5600 K','9000 K'],2,'Daylight film and cameras are balanced near 5600 K. Tungsten lamps sit near 3200 K.'],
+['In the rule of thirds, where do you place the subject?',['Dead center','Along the grid lines or their intersections','Only at the edges','Below the frame'],1,'The thirds grid divides the frame into nine parts. Intersections are natural points of interest.'],
+['Which shot frames a subject from the chest up?',['Medium close-up','Wide shot','Cowboy shot','Extreme wide'],0,'A medium close-up sits between a medium shot and a close-up, favoring faces with a little context.'],
+['Doubling your ISO changes exposure by how much?',['Half a stop','One stop','Two stops','No change'],1,'Each doubling of ISO is one stop, at the cost of more noise.']],qi=0,qs=0,qa=false;
+function renderQuiz(){
+  var el=$('#quiz');
+  if(qi>=QZ.length){el.innerHTML='<span class="eyebrow">Result</span><h3 style="font-size:2rem">'+qs+' of '+QZ.length+' correct</h3><p class="note">'+(qs>=5?'You have the fundamentals. Try Lighting for the Screen next.':qs>=3?'A solid start. Revisit the Exposure lab and try again.':'Open Cinematography Foundations and the Exposure lab, then try again.')+'</p><div><button class="btn" id="qr">Try again</button></div>';$('#qr').onclick=function(){qi=0;qs=0;qa=false;renderQuiz()};return}
+  var q=QZ[qi];
+  el.innerHTML='<span class="tag">Question '+(qi+1)+' of '+QZ.length+'</span><h3>'+esc(q[0])+'</h3><div class="opts">'+q[1].map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div><p class="note" id="qn"></p><div><button class="btn ghost sm" id="qx" hidden>'+(qi===QZ.length-1?'See result':'Next question')+'</button></div>';
+  qa=false;
+  $$('.opt',el).forEach(function(b){b.onclick=function(){if(qa)return;qa=true;var i=+b.getAttribute('data-i');if(i===q[2]){qs++;b.classList.add('ok')}else{b.classList.add('no');$$('.opt',el)[q[2]].classList.add('ok')}$$('.opt',el).forEach(function(o){o.disabled=true});$('#qn').textContent=q[3];$('#qx').hidden=false;$('#qx').focus()}});
+  $('#qx').onclick=function(){qi++;renderQuiz()};
+}
+renderQuiz();
+
+/* ===== faculty ===== */
+var FAC=[['Mara Ellison','Director of Photography','Shot features and documentaries on location. Teaches Cinematography Foundations and Lens Language.','#eba64a'],['Tomas Reyes','Gaffer and Lighting Designer','Twenty years lighting sets, from small interiors to night exteriors. Teaches Lighting for the Screen.','#47b8b3'],['Anika Rao','Colorist','Grades narrative and commercial work. Teaches Color Grading Essentials and Color Science.','#c9738f'],['Jonas Weber','Editor','Cuts documentaries and shorts. Teaches Editing and Story Rhythm.','#7f8fe0']];
+$('#fac').innerHTML=FAC.map(function(f,i){var ini=f[0].split(' ').map(function(s){return s[0]}).join('');return '<div class="person"><svg viewBox="0 0 84 84" role="img" aria-label="'+f[0]+' monogram"><defs><linearGradient id="pg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+f[3]+'"/><stop offset="1" stop-color="#0c1117"/></linearGradient></defs><rect width="84" height="84" fill="url(#pg'+i+')"/><text x="42" y="52" text-anchor="middle" font-family="Bodoni Moda,serif" font-size="30" fill="#07090c">'+ini+'</text></svg><div><h3>'+f[0]+'</h3><span class="tag">'+f[1]+'</span></div><p>'+f[2]+'</p></div>'}).join('');
+
+/* ===== pricing ===== */
+var PLANS=[
+{n:'Viewer',m:0,d:'Try the craft.',f:['First lesson of every course','All three interactive labs','Shot library and quiz']},
+{n:'Filmmaker',m:29,d:'Everything to learn on your own.',f:['All 13 courses and lessons','Progress tracking and learning path','Assignment checklists','New courses as they release'],hot:true},
+{n:'Studio',m:79,d:'Learn with feedback.',f:['Everything in Filmmaker','Monthly live critique sessions','Review of one project each month','Priority seat in cohorts']}];
+var yearly=false;
+function renderPlans(){
+  $('#plans').innerHTML=PLANS.map(function(p,i){var pr=yearly?Math.round(p.m*.8):p.m;return '<div class="plan'+(p.hot?' hot':'')+'"><span class="tag">'+p.n+'</span><div class="price">$'+pr+'<small>/ month</small></div><p class="fine">'+(p.m===0?'Free forever':yearly?'Billed $'+(pr*12)+' a year':'Billed monthly')+'</p><p style="color:var(--mute)">'+p.d+'</p><ul>'+p.f.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><a class="btn'+(p.hot?'':' ghost')+'" href="#enroll">'+(p.m?'Choose '+p.n:'Start free')+'</a></div>'}).join('');
+}
+$('#bm').onclick=function(){yearly=false;$('#bm').setAttribute('aria-pressed','true');$('#by').setAttribute('aria-pressed','false');renderPlans()};
+$('#by').onclick=function(){yearly=true;$('#by').setAttribute('aria-pressed','true');$('#bm').setAttribute('aria-pressed','false');renderPlans()};
+renderPlans();
+
+/* ===== enroll ===== */
+$('#in').innerHTML=COURSES.map(function(c){return '<option value="'+c.id+'">'+esc(c.t)+'</option>'}).join('');
+var prev=load('fa-seat',null);
+function showDone(d){var c=COURSES.filter(function(x){return x.id===d.course})[0];$('#done').hidden=false;$('#done').innerHTML='<h3>Seat saved, '+esc(d.name.split(' ')[0])+'.</h3><p style="color:var(--mute)">We noted your interest in '+esc(c?c.t:'a course')+'. This concept site stores the request in this browser only and sends nothing.</p><div><button class="btn ghost sm" id="again">Edit request</button></div>';$('#form').hidden=true;$('#again').onclick=function(){$('#done').hidden=true;$('#form').hidden=false}}
+if(prev&&prev.name)showDone(prev);
+$('#form').addEventListener('submit',function(e){
+  e.preventDefault();var n=$('#nm').value.trim(),m=$('#em').value.trim(),ok=true;
+  $('#e1').textContent='';$('#e2').textContent='';
+  if(n.length<2){$('#e1').textContent='Enter your full name.';ok=false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){$('#e2').textContent='Enter a valid email address, like name@example.com.';ok=false}
+  if(!ok){($('#e1').textContent?$('#nm'):$('#em')).focus();return}
+  var d={name:n,email:m,course:$('#in').value,exp:$('#xp').value};save('fa-seat',d);showDone(d);
+});
+})();
+</script>
+
+</body></html>
